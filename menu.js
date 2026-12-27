@@ -135,8 +135,12 @@
     go();
   }
   function measure() {
-    for (const r of rows[side]) r.h = r.note.offsetHeight;
-    stage.style.setProperty("--note-h", `${Math.max(...rows[side].map((r) => r.h))}px`);
+    // Both sides are measured together, so the menu keeps one layout when the record turns
+    const all = [...rows.a, ...rows.b], lists = [...stage.querySelectorAll(".tracks")];
+    lists.forEach((e) => { e.style.display = "block"; });
+    for (const r of all) r.h = r.note.offsetHeight;
+    lists.forEach((e) => { e.style.display = ""; });
+    stage.style.setProperty("--note-h", `${Math.max(...all.map((r) => r.h))}px`);
   }
 
   // Where the picture wants to be: it rests on each track and moves in between
@@ -246,13 +250,14 @@
   for (const all of Object.values(rows)) all.forEach((r, i) => r.button.addEventListener("click", () => scrollTo({ top: top + ((end - top) * (i + 0.5)) / 5, behavior: calm ? "auto" : "smooth" })));
   $("turn").addEventListener("click", () => { flip.classList.add("used"); turn(); });
   document.addEventListener("turning", ({ detail }) => {
-    if (detail.side !== side) { side = detail.side; $("sideName").textContent = side.toUpperCase(); now = -1; measure(); }
+    if (detail.side !== side) { side = detail.side; $("sideName").textContent = side.toUpperCase(); now = -1; }
     go();
   });
 
   side = document.body.dataset.side; $("sideName").textContent = side.toUpperCase();
   y.at = scrollY;
   const watch = new ResizeObserver(size); [stage, wall].forEach((e) => watch.observe(e));
+  document.fonts?.ready.then(size); // the list wraps differently once the real font is in
   document.fonts?.ready.then(size);
   size(); q.at = Math.round(goal());
 })();

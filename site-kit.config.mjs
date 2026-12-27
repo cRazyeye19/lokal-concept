@@ -3,17 +3,17 @@ const must = (ok, message) => { if (!ok) throw new Error(message); };
 const side = (p) => p.evaluate(() => document.body.dataset.side);
 const playing = (p) => p.evaluate(() => document.querySelector("[aria-current] .name")?.textContent);
 const jump = (track) => async (p) => p.evaluate((i) => { const m = document.getElementById("menu"), end = document.getElementById("back").offsetTop - document.getElementById("stage").offsetHeight; scrollTo({ top: m.offsetTop + ((end - m.offsetTop) * (i + 0.5)) / 5, behavior: "instant" }); }, track);
-const back = async (p) => { await p.evaluate(() => document.getElementById("back").scrollIntoView({ behavior: "instant" })); await p.waitForTimeout(1600); };
+const back = async (p) => { await p.evaluate(() => document.getElementById("back").scrollIntoView({ behavior: "instant" })); if (!(await p.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches))) await p.waitForTimeout(1600); };
 
 export default {
   settle: 2400,
   states: [
     { name: "Side A opening" },
     { name: "Side B opening", query: "?side=b" },
-    { name: "Side A menu", run: jump(3) },
-    { name: "Side B menu", query: "?side=b", run: jump(2) },
-    { name: "Back cover on a Wednesday", query: "?at=3,14", run: back },
-    { name: "Back cover on a Friday night", query: "?at=5,20.5", run: back },
+    { name: "Side A menu", run: jump(3), repeat: true },
+    { name: "Side B menu", query: "?side=b", run: jump(2), repeat: true },
+    { name: "Back cover on a Wednesday", query: "?at=3,14", run: back, repeat: true },
+    { name: "Back cover on a Friday night", query: "?at=5,20.5", run: back, repeat: true },
   ],
   tests: [
     { name: "The A flips the record by click and by keyboard", run: async (p) => {
@@ -49,6 +49,11 @@ export default {
     } },
     { name: "Touch: tapping a dish plays it", touch: true, run: async (p, finger) => {
       await jump(0)(p); await p.waitForTimeout(1500); await finger.tap('[data-dish="ribs"]'); await p.waitForTimeout(2500); must((await playing(p)) === "Baby back ribs", "played " + (await playing(p)));
+    } },
+    { name: "The whole menu fits on a small phone after opening and after each flip", size: [320, 568], touch: true, run: async (p, finger) => {
+      const spill = () => p.evaluate(() => Math.round(document.querySelector(".small").getBoundingClientRect().bottom - document.getElementById("stage").getBoundingClientRect().bottom));
+      const seen = [await spill()]; for (let i = 0; i < 2; i++) { await finger.tap("#flip"); await p.waitForTimeout(2500); seen.push(await spill()); }
+      must(seen.every((v) => v <= -8), "distance past the bottom edge: " + seen.join(", "));
     } },
     { name: "The record never covers the words, on either side", run: async (p) => {
       const bad = [];
