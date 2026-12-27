@@ -15,8 +15,5 @@ Plain HTML, CSS, and JavaScript, with no build step. Open `index.html`, or serve
 
 The design rules are in [DESIGN.md](DESIGN.md). To redraw a piece of art: `node art/build-art.mjs <piece>`.
 
-## Checked with
-[site-kit](https://github.com/cRazyeye19/site-kit), an agent skill that tests layout, accessibility, keyboard use, scrolling and speed. This site's checks are in [site-kit.config.mjs](site-kit.config.mjs).
-
 ## Font
 Familjen Grotesk, under the [SIL Open Font License](fonts/OFL.txt).
