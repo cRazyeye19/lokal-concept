@@ -1,0 +1,47 @@
+// The back cover: finds today in Mati, drops the needle on the current time, and puts a drink on Friday.
+(() => {
+  const week = $("week"), rows = [...week.children]; // Monday first
+  const OPEN = 7, FULL = 17;
+  const closes = (i) => (rows[i].classList.contains("late") ? 24 : 21);
+  const needle = document.createElement("span");
+  needle.className = "needle"; needle.setAttribute("aria-hidden", "true");
+
+  // ?at=5,20.5 pretends it is Friday (Monday is 1), 8:30 PM, for checking the layout.
+  function time() {
+    if (params.has("at")) { const [d, h] = params.get("at").split(",").map(Number); return { day: d - 1, hour: h }; }
+    const mati = new Date(Date.now() + 8 * 3600e3); // UTC+8 all year
+    return { day: (mati.getUTCDay() + 6) % 7, hour: mati.getUTCHours() + mati.getUTCMinutes() / 60 };
+  }
+  function update() {
+    const { day, hour } = time(), end = closes(day);
+    rows.forEach((r, i) => { r.classList.toggle("today", i === day); i === day ? r.setAttribute("aria-current", "date") : r.removeAttribute("aria-current"); });
+    rows[day].append(needle);
+    needle.style.setProperty("--at", `${((Math.max(OPEN, Math.min(end, hour)) - OPEN) / FULL) * 100}%`);
+    const m = Math.round(hour * 60), h = Math.floor(m / 60) % 24;
+    const said = `${h % 12 || 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+    const state = hour < OPEN ? "The needle drops at 7 AM." : hour >= end ? "That was the last song. Back at 7 AM." : `Should be playing until ${end === 24 ? "midnight" : "9 PM"}.`;
+    $("clock").textContent = `It’s ${said} in Mati. ${state}`;
+  }
+  update(); setInterval(update, 30000);
+
+  // One drawing on wide screens, a thinner one where the gap is narrow
+  const narrow = matchMedia("(max-width: 46rem)");
+  function pour() {
+    week.querySelector(".round")?.remove();
+    const list = DISHES[narrow.matches ? "beer" : "bucket"], xs = [], ys = [];
+    for (const [, , p] of list) p.forEach((v, k) => (k % 2 ? ys : xs).push(v));
+    const x = Math.min(...xs), y = Math.min(...ys);
+    // One flat image, so the bars can animate without redrawing every shard
+    const wide = Math.max(...xs) - x, tall = Math.max(...ys) - y, img = new Image();
+    img.className = "round"; img.alt = "";
+    img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${wide * 700}" height="${tall * 700}" viewBox="${x} ${y} ${wide} ${tall}">${list.map(([c, , p]) => `<polygon fill="${c}" stroke="${c}" stroke-width=".002" points="${p.join(" ")}"/>`).join("")}</svg>`);
+    rows[4].append(img);
+  }
+  pour(); narrow.addEventListener("change", pour);
+
+  if (!calm) {
+    week.classList.add("wait");
+    // Watches the section, because a fully clipped element never counts as visible
+    new IntersectionObserver(([e], me) => { if (e.isIntersecting) { week.classList.remove("wait"); me.disconnect(); } }, { rootMargin: "0px 0px -35% 0px" }).observe($("back"));
+  }
+})();

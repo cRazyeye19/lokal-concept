@@ -1,0 +1,43 @@
+// What the site-kit check should look at on this site, beyond the page as it opens.
+const must = (ok, message) => { if (!ok) throw new Error(message); };
+const side = (p) => p.evaluate(() => document.body.dataset.side);
+const playing = (p) => p.evaluate(() => document.querySelector("[aria-current] .name")?.textContent);
+const jump = (track) => async (p) => p.evaluate((i) => { const m = document.getElementById("menu"), end = document.getElementById("back").offsetTop - document.getElementById("stage").offsetHeight; scrollTo({ top: m.offsetTop + ((end - m.offsetTop) * (i + 0.5)) / 5, behavior: "instant" }); }, track);
+const back = async (p) => { await p.evaluate(() => document.getElementById("back").scrollIntoView({ behavior: "instant" })); await p.waitForTimeout(1600); };
+
+export default {
+  settle: 2400,
+  states: [
+    { name: "Side A opening" },
+    { name: "Side B opening", query: "?side=b" },
+    { name: "Side A menu", run: jump(3) },
+    { name: "Side B menu", query: "?side=b", run: jump(2) },
+    { name: "Back cover on a Wednesday", query: "?at=3,14", run: back },
+    { name: "Back cover on a Friday night", query: "?at=5,20.5", run: back },
+  ],
+  tests: [
+    { name: "The A flips the record by click and by keyboard", run: async (p) => {
+      await p.click("#flip"); await p.waitForTimeout(2500); must((await side(p)) === "b", "click did not reach Side B");
+      await p.focus("#flip"); await p.keyboard.press("Enter"); await p.waitForTimeout(2500); must((await side(p)) === "a", "Enter did not return to Side A");
+    } },
+    { name: "Dragging the record flips it, a tiny drag does not", run: async (p) => {
+      await p.mouse.move(400, 300); await p.mouse.down(); await p.mouse.move(700, 80, { steps: 12 }); await p.mouse.move(950, 160, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(2500); must((await side(p)) === "b", "drag did not flip");
+      await p.mouse.move(400, 300); await p.mouse.down(); await p.mouse.move(420, 285, { steps: 5 }); await p.waitForTimeout(200); await p.mouse.up(); await p.waitForTimeout(2500); must((await side(p)) === "b", "tiny drag flipped it");
+    } },
+    { name: "The menu link, scrolling, and clicking all play the right dish", run: async (p) => {
+      await p.click("text=See the menu"); await p.waitForTimeout(2000); must((await playing(p)) === "Coffee", "menu did not open on Coffee");
+      const seen = [await playing(p)]; await p.mouse.move(700, 450);
+      for (let i = 0; i < 24; i++) { await p.mouse.wheel(0, 100); await p.waitForTimeout(140); const n = await playing(p); if (seen.at(-1) !== n) seen.push(n); }
+      must(seen.join() === "Coffee,Tocilog,Kare-kare,Baby back ribs,Mais con yelo", "scroll order was " + seen);
+      await p.click('[data-dish="tocilog"]'); await p.waitForTimeout(2500); must((await playing(p)) === "Tocilog", "click played " + (await playing(p)));
+    } },
+    { name: "Scrolling always settles on a whole picture", run: async (p) => {
+      await jump(1)(p); await p.mouse.move(700, 450); for (let i = 0; i < 9; i++) { await p.mouse.wheel(0, i % 3 ? 260 : -140); await p.waitForTimeout(70); } await p.waitForTimeout(2200);
+      const on = await p.evaluate(() => [...document.querySelectorAll('[data-list="a"] .name')].map((e) => +e.style.getPropertyValue("--on"))); must(on.every((v) => v === 0 || v === 1), "stopped at " + on);
+    } },
+    ...[["1,6", "drops at 7"], ["1,20.9", "until 9 PM"], ["1,21", "last song"], ["6,23.9", "until midnight"]].map(([q, words]) => ({ name: `Hours are right at ${q}`, query: "?at=" + q, run: async (p) => must((await p.textContent("#clock")).includes(words), await p.textContent("#clock")) })),
+    { name: "Day names stay inside their color on a small phone", query: "?at=3,12", size: [320, 640], run: async (p) => {
+      const bad = await p.evaluate(() => [...document.getElementById("week").children].filter((r) => { const R = r.getBoundingClientRect(); return r.querySelector(".day").getBoundingClientRect().right > R.left + R.width * 0.6 || r.querySelector(".till").getBoundingClientRect().left < R.left + R.width * 0.625; }).map((r) => r.textContent)); must(!bad.length, bad.join());
+    } },
+  ],
+};

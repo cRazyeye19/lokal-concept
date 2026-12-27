@@ -1,0 +1,118 @@
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--vinyl); color: var(--paper); font: 500 var(--text-body)/1.35 var(--font); }
+.page { height: 100svh; min-height: 30rem; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+
+/* The wall: one plane, two halves, turning around the record's center */
+.wall { container-type: size; position: relative; overflow: hidden; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.world { position: absolute; left: 50%; top: 100%; width: 0; height: 0; will-change: transform; }
+.half { position: absolute; width: 300vmax; height: 150vmax; left: -150vmax; bottom: 0; transform-origin: 50% 100%; }
+.half.a { background: var(--side-a); color: var(--side-a-ink); }
+.half.b { background: var(--side-b); color: var(--side-b-ink); transform: rotate(180deg); }
+#art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Copy is painted on the wall, so it turns with it */
+.copy { position: absolute; left: calc(150vmax - 50vw); bottom: 0; width: 100vw; height: 100cqh; padding: var(--gutter); display: flex; justify-content: space-between; align-items: start; }
+.line { font-size: var(--text-line); font-weight: 700; line-height: 0.98; letter-spacing: -0.035em; }
+.line span { display: block; }
+.aside { width: 13.5rem; font-weight: 600; }
+
+/* The sign */
+.sign { position: relative; z-index: 1; background: var(--vinyl); padding: 0 var(--gutter) clamp(0.75rem, 1.6vh, 1.25rem); }
+.letters { display: flex; justify-content: space-between; align-items: end; padding: clamp(1rem, 2.6vh, 1.75rem) 0 clamp(0.75rem, 2vh, 1.25rem); }
+.nudge svg { width: 100%; }
+.letters svg { display: block; height: auto; overflow: visible; fill: var(--paper); }
+.letters .cut { fill: var(--vinyl); }
+.letters > * { flex: var(--w) 1 0%; min-width: 0; margin-right: 1.1%; rotate: var(--tilt, 0deg); }
+.letters > :last-child { margin-right: 0; }
+.flip { appearance: none; border: 0; padding: 0; background: none; cursor: pointer; position: relative; border-radius: 0.5rem; }
+.flip svg { fill: var(--side-a); transition: fill 0.25s; will-change: transform; }
+[data-side="b"] .flip svg { fill: var(--side-b); }
+.flip:focus-visible { outline: 4px solid var(--paper); outline-offset: 6px; }
+.flip .nudge { display: block; transition: scale 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@media (hover: hover) and (pointer: fine) { .flip:hover .nudge { scale: 1.06; } .tracks button:hover .name { opacity: 1; } }
+.flip:active .nudge, .turn:active { scale: 0.97; transition: scale 0.16s var(--ease); }
+@keyframes loose { 0%, 100% { rotate: 0deg; } 20% { rotate: 9deg; } 45% { rotate: -5deg; } 70% { rotate: 3deg; } }
+@media (prefers-reduced-motion: no-preference) { .flip:not(.used) .nudge { animation: loose 0.9s ease-in-out 3s 2; animation-delay: 3s; } }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.15rem 2rem; font-size: var(--text-note); }
+.foot a { color: inherit; }
+.foot a, .credits a, .turn { position: relative; display: inline-block; }
+.foot a::after, .credits a::after, .turn::after { content: ""; position: absolute; inset: -0.9rem -0.4rem; }
+::selection { background: var(--paper); color: var(--vinyl); }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 46rem) {
+  .letters { flex-wrap: wrap; justify-content: center; gap: 0.7rem 0; max-width: 23rem; margin: 0 auto; }
+  .letters > * { flex: 0 0 auto; width: calc(var(--w) * 0.098%); margin-right: 2.4%; }
+  .letters > :nth-child(2) { margin-right: 24%; }
+  .letters > :nth-child(1) { margin-left: 24%; }
+  .copy { flex-direction: column; justify-content: start; gap: 0.6rem; }
+  .line { font-size: 2.3rem; }
+  .aside { width: 19rem; line-height: 1.25; }
+}
+@media (max-height: 40rem) and (min-width: 46.01rem) { .letters { width: 74%; margin: 0 auto; } }
+
+/* The track list */
+.menu { height: 450vh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 34rem; overflow: hidden; background: var(--side-a); color: var(--side-a-ink); }
+[data-side="b"] .stage { color: var(--side-b-ink); }
+#deck, #disc { position: absolute; inset: 0; width: 100%; height: 100%; }
+#disc { z-index: 1; pointer-events: none; }
+.sleeve { position: absolute; inset: 0 0 0 47.5%; padding: var(--gutter) var(--gutter) var(--gutter) 0; display: flex; flex-direction: column; justify-content: space-between; }
+.top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: baseline; }
+.top h2 { font-size: var(--text-body); font-weight: 700; }
+.turn { appearance: none; border: 0; padding: 0.4rem 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; cursor: pointer; }
+.tracks { list-style: none; padding: 0 0 var(--note-h, 3rem); }
+/* menu.js moves each track and sets --on (0 to 1) on its name and note, so nothing reflows while scrolling */
+.tracks li { --on: 0; }
+[data-side="a"] [data-list="b"], [data-side="b"] [data-list="a"] { display: none; }
+.tracks button { position: relative; appearance: none; display: block; width: 100%; min-height: 44px; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.name { display: block; width: max-content; max-width: 100%; font-size: var(--text-track); font-weight: 700; line-height: 1.02; letter-spacing: -0.04em; opacity: calc(var(--dim) + (1 - var(--dim)) * var(--on)); translate: calc(0.42em * var(--on)) 0; }
+.name::before { content: ""; position: absolute; left: -0.42em; top: 0.3em; width: 0.28em; height: 0.5em; background: currentColor; clip-path: polygon(0 0, 100% 42%, 12% 100%); scale: var(--on); }
+.name { position: relative; }
+.note { position: absolute; top: 100%; left: 0; font-weight: 600; pointer-events: none; clip-path: inset(0 0 calc(100% - 100% * var(--on)) 0); }
+.note > span { display: block; padding: 0.3rem 0 0.7rem; max-width: 34ch; margin-left: calc(var(--text-track) * 0.42); }
+.tracks button:focus-visible, .turn:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.small { font-size: var(--text-note); max-width: 52ch; }
+@media (max-width: 46rem), (max-aspect-ratio: 1/1) {
+  .sleeve { inset: 43% 0 0 0; padding: 0 var(--gutter) var(--gutter); }
+  .small { font-size: 0.8125rem; line-height: 1.25; }
+}
+/* The back cover: the only place both sides meet. 7 AM to midnight is the full width. */
+.back { position: relative; z-index: 2; background: var(--vinyl); margin-top: calc(-1 * max(100vh, 34rem)); margin-top: calc(-1 * max(100svh, 34rem)); --row: clamp(2.5rem, 6.4vh, 4.5rem); --sundown: 61.76%; --nine: 82.35%; min-height: 100vh; min-height: 100svh; padding: var(--gutter) var(--gutter) clamp(0.75rem, 1.6vh, 1.25rem); display: flex; flex-direction: column; justify-content: space-between; gap: clamp(1.25rem, 3vh, 2.5rem); overflow: hidden; }
+.intro { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.axis { position: relative; font-size: var(--text-note); font-weight: 600; margin-bottom: 0.8rem; }
+.axis :last-child { position: absolute; left: var(--sundown); }
+.week { list-style: none; padding: 0; display: grid; gap: 4px; }
+.week li { --end: var(--nine); position: relative; height: var(--row); font-size: calc(var(--row) * 0.6); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.week .late { --end: 100%; }
+.week li::before, .week li::after { content: ""; position: absolute; inset: 0 auto 0 0; }
+.week li::before { width: var(--end); background: var(--side-b); }
+.week li::after { width: var(--sundown); background: var(--side-a); clip-path: polygon(0 0, calc(100% - 1rem + var(--cut)) 0, calc(100% - 1rem - var(--cut)) 100%, 0 100%); }
+.day, .till { position: absolute; z-index: 2; top: 50%; translate: 0 -54%; }
+.day { left: 0.35em; color: var(--side-a-ink); }
+.till { right: calc(100% - var(--end) + 0.35em); color: var(--side-b-ink); }
+.week .today { height: calc(var(--row) * 1.75); font-size: min(calc(var(--row) * 1.15), 7vw); }
+.needle { position: absolute; z-index: 1; top: -0.6rem; left: var(--at); width: 1.7rem; height: 1.9rem; margin-left: -0.85rem; background: var(--paper); clip-path: polygon(0 0, 100% 0, 68% 72%, 50% 100%, 32% 72%); }
+/* Something cold stands on the part of Friday the other days do not have */
+.round { position: absolute; left: calc(var(--nine) + 1%); width: 16.5%; bottom: calc(100% - 0.4rem); height: calc(var(--row) * 3.9); object-fit: contain; object-position: 50% 100%; }
+.credits { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 1.25rem 2.5rem; }
+.credits h3 { font-size: inherit; font-weight: 700; color: var(--side-a); }
+.credits p { max-width: 32ch; }
+.credits a { color: inherit; font-weight: 700; text-underline-offset: 0.2em; }
+.back a:focus-visible, .foot a:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; }
+/* Every day is drawn at the same speed, so Friday and Saturday finish last */
+.week { position: relative; }
+.week::after { content: ""; position: absolute; z-index: 3; inset: -0.7rem -1px -2px; background: var(--vinyl); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 1.5s linear; will-change: transform; pointer-events: none; }
+.week.wait::after { transform: scaleX(1); }
+@media (max-width: 60rem) { .credits { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 46rem) {
+  .intro { flex-direction: column; gap: 0.6rem; }
+  .credits { grid-template-columns: 1fr; }
+  .week li::after { clip-path: polygon(0 0, calc(100% - 0.4rem + var(--cut) * 0.4) 0, calc(100% - 0.4rem - var(--cut) * 0.4) 100%, 0 100%); }
+  .back { position: relative; z-index: 2; background: var(--vinyl); margin-top: calc(-1 * max(100vh, 34rem)); margin-top: calc(-1 * max(100svh, 34rem)); --row: 2.5rem; }
+  .week .today { font-size: min(calc(var(--row) * 0.95), 9vw); }
+  .till, .week .today .till { font-size: 1.1rem; letter-spacing: -0.02em; }
+}
+/* Reduced motion drops movement but keeps the color change that explains the flip */
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } .flip svg { transition: fill 0.25s !important; } .flip .nudge, .turn { scale: none !important; } }

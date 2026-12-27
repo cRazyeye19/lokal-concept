@@ -1,0 +1,23 @@
+@font-face { font-family: "Familjen Grotesk"; src: url("fonts/familjen-grotesk.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+/* Every color, font, and timing value. app.js reads the ones it draws with. */
+:root {
+  --vinyl: #140d14;
+  --groove: #2c222b;
+  --paper: #fff3d6;
+  --dim: 0.72; /* tracks that are not playing */
+  --side-a: #f7b512;
+  --side-a-ink: #1c1018;
+  --side-b: #c4164f;
+  --side-b-ink: #fff3d6;
+  --font: "Familjen Grotesk", "Segoe UI", sans-serif;
+  --text-note: 0.875rem;
+  --text-body: clamp(1rem, 1.25vw, 1.25rem);
+  --text-line: clamp(1.75rem, 3.3vw, 3.6rem);
+  --text-track: min(6.7vw, 11vh);
+  --ease: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --gutter: clamp(1rem, 2.6vw, 2.75rem);
+}
+@media (max-width: 46rem), (max-aspect-ratio: 1/1) { :root { --text-track: min(11.6vw, 5.8vh); } }
+
+@media (min-width: 46.01rem) and (min-height: 60rem) and (max-aspect-ratio: 1/1) { :root { --text-track: min(11.6vw, 7.4vh); --text-line: 3.25rem; } }
+[data-side="b"] { --dim: 0.84; } /* cream on red needs more to read as well as Side A */

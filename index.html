@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="An unofficial concept site for The Lokal in Mati City. Side A is coffee and breakfast, Side B is cold drinks and one more song.">
+<meta name="theme-color" content="#f7b512">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>The Lokal, Side A / Side B (unofficial concept)</title>
+<link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-side="a">
+<main class="page" id="top">
+  <div class="wall" id="wall">
+    <div class="world" id="world">
+      <section class="half a" id="sideA" aria-label="Side A, day">
+        <div class="copy">
+          <p class="line"><span>Nobody talks</span><span>before coffee.</span></p>
+          <p class="aside">Side A is breakfast, lunch, and refills. Turn the A when you’re done being sensible.</p>
+        </div>
+      </section>
+      <section class="half b" id="sideB" aria-label="Side B, night">
+        <div class="copy">
+          <p class="line"><span>The sign isn’t</span><span>upside down.</span></p>
+          <p class="aside">You were just early. Side B is cold drinks, loud walls, and one more song. Turn the A back when you want breakfast.</p>
+        </div>
+      </section>
+    </div>
+    <canvas id="art" role="img" aria-label="A spinning record with two shard-style portraits: a sleepy face behind a mug on one side, a singer in dark glasses on the other"></canvas>
+  </div>
+
+  <div class="sign">
+    <h1 class="hidden">The Lokal, kitchen, bar, and coffee in Mati City</h1>
+    <div class="letters">
+      <svg style="--w:190;--tilt:-1.2deg" viewBox="0 0 190 300" aria-hidden="true"><path d="M0 4 90 0V208H190L186 300H0Z"/></svg>
+      <svg style="--w:256;--tilt:1deg" viewBox="0 0 256 300" aria-hidden="true"><path d="M128 0C214 0 256 58 256 150S214 300 128 300 0 242 0 150 42 0 128 0Z"/><g class="cut"><ellipse cx="128" cy="104" rx="35" ry="49"/><path d="M121 140h14l6 104a13 13 0 0 1-26 0z"/></g></svg>
+      <svg style="--w:268;--tilt:-.8deg" viewBox="0 0 268 300" aria-hidden="true"><path d="M0 0H88V104L154 0H260L172 136 268 300H162L88 170V300H0Z"/></svg>
+      <button class="flip" id="flip" style="--w:290" type="button" aria-label="Flip to Side B, night">
+        <span class="nudge"><svg id="letterA" viewBox="0 0 290 300" aria-hidden="true"><path d="M92 0H198L290 300H0Z"/><g class="cut"><path d="M112 78h12v52h10V78h22v52h10V78h12v62c0 20-12 30-24 34l4 126h-26l4-126c-12-4-24-14-24-34z"/></g></svg></span>
+      </button>
+      <svg style="--w:190;--tilt:1.6deg" viewBox="0 0 190 300" aria-hidden="true"><path d="M4 0H92V208H190V300H0Z"/></svg>
+    </div>
+    <div class="foot"><span>Kitchen, bar, and coffee in Mati City, Davao Oriental</span><span><a href="#menu">See the menu</a> or <a href="#back">check the hours</a></span><span>Unofficial portfolio concept, not affiliated with The Lokal</span></div>
+  </div>
+</main>
+<section class="menu" id="menu" aria-labelledby="menuTitle">
+  <div class="stage" id="stage">
+    <canvas id="deck" aria-hidden="true"></canvas>
+    <canvas id="disc" aria-hidden="true"></canvas>
+    <div class="sleeve">
+      <div class="top">
+        <h2 id="menuTitle">Side <span id="sideName">A</span></h2>
+        <button class="turn" id="turn" type="button">Flip the record</button>
+      </div>
+      <ol class="tracks" data-list="a" aria-label="Side A">
+        <li><button type="button" data-dish="coffee"><span class="name">Coffee</span><span class="note"><span>The opening track. Nothing else plays until this does.</span></span></button></li>
+        <li><button type="button" data-dish="tocilog"><span class="name">Tocilog</span><span class="note"><span>Sweet pork, garlic rice, one egg. Breakfast, at any hour you call morning.</span></span></button></li>
+        <li><button type="button" data-dish="karekare"><span class="name">Kare-kare</span><span class="note"><span>Thick peanut stew. Order it to share, then regret sharing.</span></span></button></li>
+        <li><button type="button" data-dish="ribs"><span class="name">Baby back ribs</span><span class="note"><span>You get two hands for a reason.</span></span></button></li>
+        <li><button type="button" data-dish="mais"><span class="name">Mais con yelo</span><span class="note"><span>Corn, milk, and a small mountain of ice. The slow one at the end.</span></span></button></li>
+      </ol>
+      <ol class="tracks" data-list="b" aria-label="Side B">
+        <li><button type="button" data-dish="wings"><span class="name">Buffalo wings</span><span class="note"><span>The loud opener. Napkins are part of the band.</span></span></button></li>
+        <li><button type="button" data-dish="beer"><span class="name">Cold beer</span><span class="note"><span>Three chords and it works every time.</span></span></button></li>
+        <li><button type="button" data-dish="tall"><span class="name">Something tall</span><span class="note"><span>Comes with a straw and poor judgment.</span></span></button></li>
+        <li><button type="button" data-dish="short"><span class="name">Something short</span><span class="note"><span>One big ice cube. No further questions.</span></span></button></li>
+        <li><button type="button" data-dish="bucket"><span class="name">One for the table</span><span class="note"><span>A bucket, four friends, and somebody singing.</span></span></button></li>
+      </ol>
+      <p class="small">Concept menu. Dishes come from public listings, Side B drinks are placeholders, and prices wait for the real menu.</p>
+    </div>
+  </div>
+</section>
+<section class="back" id="back" aria-labelledby="backTitle">
+  <div class="intro">
+    <h2 class="line" id="backTitle"><span>Fridays</span><span>run long.</span></h2>
+    <p class="aside" id="clock">Doors open at 7 AM, every day.</p>
+  </div>
+  <div>
+  <div class="axis" aria-hidden="true"><span>7 AM</span><span>Sundown</span></div>
+  <ol class="week" id="week" aria-label="Opening hours, unconfirmed">
+    <li style="--cut:0.7rem"><span class="day">Monday</span><span class="hidden">, 7 AM to </span><span class="till">9 PM</span></li>
+    <li style="--cut:-0.4rem"><span class="day">Tuesday</span><span class="hidden">, 7 AM to </span><span class="till">9 PM</span></li>
+    <li style="--cut:0.5rem"><span class="day">Wednesday</span><span class="hidden">, 7 AM to </span><span class="till">9 PM</span></li>
+    <li style="--cut:0.9rem"><span class="day">Thursday</span><span class="hidden">, 7 AM to </span><span class="till">9 PM</span></li>
+    <li class="late" style="--cut:-0.6rem"><span class="day">Friday</span><span class="hidden">, 7 AM to </span><span class="till">Midnight</span></li>
+    <li class="late" style="--cut:0.4rem"><span class="day">Saturday</span><span class="hidden">, 7 AM to </span><span class="till">Midnight</span></li>
+    <li style="--cut:-0.8rem"><span class="day">Sunday</span><span class="hidden">, 7 AM to </span><span class="till">9 PM</span></li>
+  </ol>
+  </div>
+  <div class="credits">
+    <div><h3>Recorded live at</h3><p>MDO Commercial Square, Rizal Street, Mati City, Davao Oriental. Same building as Hotel Rosario.</p><p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=6.9560462,126.2153824" target="_blank" rel="noreferrer">Get directions</a></p></div>
+    <div><h3>Load-in</h3><p>The parking bays are small. Leave the SUV at home and bring the people who were in it.</p></div>
+    <div><h3>Bookings</h3><p>The real number goes here when the real restaurant says yes.</p></div>
+    <div><h3>Artwork</h3><p>Every face and plate was drawn for this concept. Nobody real is pictured.</p></div>
+  </div>
+  <div class="foot"><span>Unofficial portfolio concept, not affiliated with The Lokal. Hours and address come from a public listing and are unconfirmed.</span><a href="#top">Play it again</a></div>
+</section>
+<script src="mural.js"></script>
+<script src="app.js"></script>
+<script src="menu.js"></script>
+<script src="back.js"></script>
+</body>
+</html>
