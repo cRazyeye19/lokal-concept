@@ -42,7 +42,8 @@ body { background: var(--vinyl); color: var(--paper); font: 500 var(--text-body)
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 46rem) {
-  .letters { flex-wrap: wrap; justify-content: center; gap: 0.7rem 0; max-width: 23rem; margin: 0 auto; }
+  .page { min-height: 35rem; }
+  .letters { flex-wrap: wrap; justify-content: center; gap: 0.7rem 0; max-width: min(23rem, 42svh); margin: 0 auto; }
   .letters > * { flex: 0 0 auto; width: calc(var(--w) * 0.098%); margin-right: 2.4%; }
   .letters > :nth-child(2) { margin-right: 24%; }
   .letters > :nth-child(1) { margin-left: 24%; }

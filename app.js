@@ -15,6 +15,11 @@ function size() {
   const box = wall.getBoundingClientRect();
   w = box.width; h = box.height;
   radius = w < 736 ? Math.min(h * 0.68, w * 0.92) : Math.min(h * 0.965, w * 0.46);
+  // Stop short of the words on both sides, so they are never covered and the record keeps one size
+  for (const e of document.querySelectorAll(".copy .line, .copy .aside")) {
+    const x = Math.max(e.offsetLeft - w / 2, 0, w / 2 - e.offsetLeft - e.offsetWidth), y = h - e.offsetTop - e.offsetHeight;
+    radius = Math.min(radius, Math.max(60, Math.hypot(x, Math.max(y, 0)) - 12));
+  }
  draw();
 }
 
@@ -81,7 +86,7 @@ wall.addEventListener("pointerup", drop);
 wall.addEventListener("pointercancel", drop);
 
 new ResizeObserver(size).observe(wall);
-document.fonts?.ready.then(draw);
+document.fonts?.ready.then(size);
 
 // ?side=b opens on Side B. ?turn=60 freezes partway, for checking the flip.
 if (params.has("turn")) { angle = target = (Number(params.get("turn")) * PI) / 180; size(); }

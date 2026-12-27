@@ -36,6 +36,15 @@ export default {
       const on = await p.evaluate(() => [...document.querySelectorAll('[data-list="a"] .name')].map((e) => +e.style.getPropertyValue("--on"))); must(on.every((v) => v === 0 || v === 1), "stopped at " + on);
     } },
     ...[["1,6", "drops at 7"], ["1,20.9", "until 9 PM"], ["1,21", "last song"], ["6,23.9", "until midnight"]].map(([q, words]) => ({ name: `Hours are right at ${q}`, query: "?at=" + q, run: async (p) => must((await p.textContent("#clock")).includes(words), await p.textContent("#clock")) })),
+    { name: "The record never covers the words, on either side", run: async (p) => {
+      const bad = [];
+      for (const [w, h] of [[390, 844], [361, 686], [390, 664], [360, 560], [320, 480], [735, 900], [820, 1180], [844, 390], [1024, 600], [1440, 900]]) {
+        await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(300);
+        const gap = await p.evaluate(() => Math.min(...[...document.querySelectorAll(".copy .line, .copy .aside")].map((e) => { const W = wall.offsetWidth, H = wall.offsetHeight; return Math.hypot(Math.max(e.offsetLeft - W / 2, 0, W / 2 - e.offsetLeft - e.offsetWidth), H - e.offsetTop - e.offsetHeight) - radius; })));
+        if (gap < 8) bad.push(`${w}x${h}: ${Math.round(gap)}px`);
+      }
+      must(!bad.length, bad.join(", "));
+    } },
     { name: "Day names stay inside their color on a small phone", query: "?at=3,12", size: [320, 640], run: async (p) => {
       const bad = await p.evaluate(() => [...document.getElementById("week").children].filter((r) => { const R = r.getBoundingClientRect(); return r.querySelector(".day").getBoundingClientRect().right > R.left + R.width * 0.6 || r.querySelector(".till").getBoundingClientRect().left < R.left + R.width * 0.625; }).map((r) => r.textContent)); must(!bad.length, bad.join());
     } },
