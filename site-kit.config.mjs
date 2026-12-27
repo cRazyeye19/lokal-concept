@@ -36,6 +36,20 @@ export default {
       const on = await p.evaluate(() => [...document.querySelectorAll('[data-list="a"] .name')].map((e) => +e.style.getPropertyValue("--on"))); must(on.every((v) => v === 0 || v === 1), "stopped at " + on);
     } },
     ...[["1,6", "drops at 7"], ["1,20.9", "until 9 PM"], ["1,21", "last song"], ["6,23.9", "until midnight"]].map(([q, words]) => ({ name: `Hours are right at ${q}`, query: "?at=" + q, run: async (p) => must((await p.textContent("#clock")).includes(words), await p.textContent("#clock")) })),
+    { name: "Touch: swiping up from the face scrolls and does not turn the record", touch: true, run: async (p, finger) => {
+      await finger.swipe([195, 300], [200, 60]);
+      must((await p.evaluate(() => scrollY)) > 80, "the page did not scroll"); await p.waitForTimeout(1500); must((await side(p)) === "a", "the record turned");
+    } },
+    { name: "Touch: dragging sideways turns the record and does not scroll", touch: true, run: async (p, finger) => {
+      await finger.swipe([70, 260], [330, 250]); await p.waitForTimeout(2200);
+      must((await side(p)) === "b", "the record did not turn"); must((await p.evaluate(() => scrollY)) < 5, "the page scrolled");
+    } },
+    { name: "Touch: tapping the A turns it there and back", touch: true, run: async (p, finger) => {
+      await finger.tap("#flip"); await p.waitForTimeout(2500); must((await side(p)) === "b", "first tap"); await finger.tap("#flip"); await p.waitForTimeout(2500); must((await side(p)) === "a", "second tap");
+    } },
+    { name: "Touch: tapping a dish plays it", touch: true, run: async (p, finger) => {
+      await jump(0)(p); await p.waitForTimeout(1500); await finger.tap('[data-dish="ribs"]'); await p.waitForTimeout(2500); must((await playing(p)) === "Baby back ribs", "played " + (await playing(p)));
+    } },
     { name: "The record never covers the words, on either side", run: async (p) => {
       const bad = [];
       for (const [w, h] of [[390, 844], [361, 686], [390, 664], [360, 560], [320, 480], [735, 900], [820, 1180], [844, 390], [1024, 600], [1440, 900]]) {

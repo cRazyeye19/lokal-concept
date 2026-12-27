@@ -119,14 +119,20 @@
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = stage.clientWidth; H = stage.clientHeight; top = menu.offsetTop; end = back.offsetTop - H;
-    const was = small; small = matchMedia("(max-width: 46rem), (max-aspect-ratio: 1/1)").matches;
+    const was = small; small = matchMedia("(max-width: 46rem) and (min-height: 34rem), (max-aspect-ratio: 1/1)").matches;
     if (was !== small || !home) { shapes = {}; pairs = {}; prepare(); }
     canvas.width = w * dpr; canvas.height = h * dpr; hero.setTransform(dpr, 0, 0, dpr, 0, 0);
     disc.width = W * dpr; disc.height = H * dpr; plays.setTransform(dpr, 0, 0, dpr, 0, 0); drawn = "";
     deck.width = W; deck.height = H; spread = -1;
-    if (small) { const R = Math.min(W * 0.6, H * 0.275); home = { R, x: W * 0.44, y: H * 0.405 - R * 0.9 }; }
+    measure();
+    if (small) {
+      // The list gets the room it needs, and the record takes the rest
+      const parts = [...stage.querySelector(".sleeve").children].map((e) => e.offsetHeight).filter(Boolean), fold = clamp(1 - (parts.reduce((s, v) => s + v, 0) + 38) / H, 0.28, 0.43);
+      stage.style.setProperty("--fold", `${fold * 100}%`);
+      const R = Math.min(W * 0.6, H * (fold - 0.155)); home = { R, x: W * 0.44, y: H * (fold - 0.025) - R * 0.9 };
+    }
     else home = { R: Math.min(H * 0.56, W * 0.285), x: W * 0.15, y: H * 0.52 };
-    measure(); go();
+    go();
   }
   function measure() {
     for (const r of rows[side]) r.h = r.note.offsetHeight;
