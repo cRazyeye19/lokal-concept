@@ -4,7 +4,7 @@
 // always become the shards of the next, so there is nothing to interrupt.
 //
 // Uses, but never reassigns:
-//   from app.js: $, PI, calm, color, wall, canvas, flip, turn, and the live values angle, raf, look, w, h, radius
+//   from app.js: $, PI, color, wall, canvas, flip, turn, and the live values calm, angle, raf, look, w, h, radius
 //   from mural.js: MURAL, DISHES
 // Hears "turning" from app.js whenever the record moves. size() here is this file's own, not the one in app.js.
 (() => {

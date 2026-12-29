@@ -68,6 +68,13 @@ export default {
       const first = await drawn(); must(first, "nothing drawn after opening");
       await p.click("#flip"); await p.waitForTimeout(2500); const second = await drawn(); must(second && second !== first, "still showing the other side after a flip");
     } },
+    { name: "Turning on reduced motion while the page is open stops the animation right away", run: async (p) => {
+      const angles = () => p.evaluate(() => [angle, target]);
+      await p.click("#flip"); await p.waitForTimeout(150); await p.emulateMedia({ reducedMotion: "reduce" }); await p.waitForTimeout(100);
+      let [now, goal] = await angles(); must(now === goal && (await side(p)) === "b", `a turn in progress was at ${now}, not ${goal}`);
+      await p.click("#flip"); await p.waitForTimeout(50); [now, goal] = await angles(); must(now === goal && (await side(p)) === "a", `a new turn was at ${now}, not ${goal}`);
+      await p.emulateMedia({ reducedMotion: "no-preference" }); await p.waitForTimeout(100); await p.click("#flip"); await p.waitForTimeout(150); [now, goal] = await angles(); must(now !== goal, "motion did not come back");
+    } },
     { name: "The record never covers the words, on either side", run: async (p) => {
       const bad = [];
       for (const [w, h] of [[390, 844], [361, 686], [390, 664], [360, 560], [320, 480], [735, 900], [820, 1180], [844, 390], [1024, 600], [1440, 900]]) {

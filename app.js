@@ -4,7 +4,8 @@ const $ = (id) => document.getElementById(id);
 const [wall, world, canvas, flip, letterA, sideA, sideB] = ["wall", "world", "art", "flip", "letterA", "sideA", "sideB"].map($);
 const token = (n) => getComputedStyle(document.documentElement).getPropertyValue(`--${n}`).trim();
 const color = { vinyl: token("vinyl"), groove: token("groove"), a: token("side-a"), b: token("side-b"), paper: token("paper") };
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+let calm = reduce.matches;
 const params = new URLSearchParams(location.search);
 const PI = Math.PI;
 
@@ -58,6 +59,15 @@ function turn(direction = 1) {
   if (calm) { angle = target; draw(); } else wake();
 }
 flip.addEventListener("click", () => { flip.classList.add("used"); turn(); });
+
+// The setting can change while the page is open. Finish any turn at once instead of playing it out.
+reduce.addEventListener("change", () => {
+  calm = reduce.matches;
+  if (!calm || held) return;
+  cancelAnimationFrame(raf); raf = 0;
+  angle = target; speed = look.x = look.y = look.tx = look.ty = 0;
+  draw();
+});
 
 // Grab the record and spin it by hand
 const at = (e) => { const b = wall.getBoundingClientRect(); return Math.atan2(e.clientY - b.bottom, e.clientX - b.left - b.width / 2); };
