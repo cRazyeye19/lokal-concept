@@ -18,7 +18,8 @@
   --gutter: clamp(1rem, 2.6vw, 2.75rem);
   --stage-min: 34rem; /* the menu never gets shorter than this, except on a phone held sideways */
 }
-@media (max-width: 46rem) and (min-height: 34rem), (max-aspect-ratio: 1/1) { :root { --text-track: min(11.6vw, 5.8vh); } }
+/* Record above the list instead of beside it. menu.js reads --stacked. style.css has the only other copy of this rule: change both. */
+@media (max-width: 46rem) and (min-height: 34rem), (max-aspect-ratio: 1/1) { :root { --stacked: 1; --text-track: min(11.6vw, 5.8vh); } }
 
 @media (min-width: 46.01rem) and (min-height: 60rem) and (max-aspect-ratio: 1/1) { :root { --text-track: min(11.6vw, 7.4vh); --text-line: 3.25rem; } }
 @media (max-height: 34rem) and (min-aspect-ratio: 1/1) { :root { --stage-min: 17rem; --text-track: min(6.7vw, 10vh); } }

@@ -84,6 +84,15 @@ export default {
         if (hour(document.querySelector(".axis span").textContent) !== open) wrong.push("the label above the bars"); return wrong;
       }); must(!bad.length, bad.join("; "));
     } },
+    { name: "Drawing and layout agree on when the record sits above the list", run: async (p) => {
+      const bad = [];
+      for (const [w, h, above] of [[390, 844, true], [736, 900, true], [737, 730, false], [736, 500, false], [900, 900, true], [901, 900, false], [844, 390, false], [320, 480, true]]) {
+        await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(150);
+        const seen = await p.evaluate(() => [getComputedStyle(document.documentElement).getPropertyValue("--stacked").trim() === "1", document.querySelector(".sleeve").offsetLeft === 0]);
+        if (seen.some((v) => v !== above)) bad.push(`${w}x${h}: ${seen}`);
+      }
+      must(!bad.length, bad.join("; "));
+    } },
     { name: "The record never covers the words, on either side", run: async (p) => {
       const bad = [];
       for (const [w, h] of [[390, 844], [361, 686], [390, 664], [360, 560], [320, 480], [735, 900], [820, 1180], [844, 390], [1024, 600], [1440, 900]]) {

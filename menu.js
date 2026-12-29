@@ -4,7 +4,7 @@
 // always become the shards of the next, so there is nothing to interrupt.
 //
 // Uses, but never reassigns:
-//   from app.js: $, PI, color, wall, canvas, flip, turn, and the live values calm, angle, raf, look, w, h, radius
+//   from app.js: $, PI, token, color, wall, canvas, flip, turn, and the live values calm, angle, raf, look, w, h, radius
 //   from mural.js: MURAL, DISHES
 // Hears "turning" from app.js whenever the record moves. size() here is this file's own, not the one in app.js.
 (() => {
@@ -124,7 +124,7 @@
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = stage.clientWidth; H = stage.clientHeight; top = menu.offsetTop; end = back.offsetTop - H;
-    const was = small; small = matchMedia("(max-width: 46rem) and (min-height: 34rem), (max-aspect-ratio: 1/1)").matches;
+    const was = small; small = token("stacked") === "1"; // set in theme.css
     if (was !== small || !home) { shapes = {}; pairs = {}; prepare(); }
     canvas.width = w * dpr; canvas.height = h * dpr; hero.setTransform(dpr, 0, 0, dpr, 0, 0);
     disc.width = W * dpr; disc.height = H * dpr; plays.setTransform(dpr, 0, 0, dpr, 0, 0); drawn = "";
