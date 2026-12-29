@@ -1,9 +1,9 @@
 // Draws both records. The one on the opening screen scrolls away with the sign, untouched.
-// The one in the menu plays five dishes, then becomes the face as the back cover slides over it.
-// "q" is where we are in that chain (0 to 4 are dishes, 5 is the face). The shards of one picture
+// The one in the menu plays five dishes, then holds the last one while the back cover slides over it.
+// "q" is where we are in that chain (0 to 4 are the dishes). The shards of one picture
 // always become the shards of the next, so there is nothing to interrupt.
 (() => {
-  const stage = $("stage"), menu = $("menu"), back = $("back"), deck = $("deck"), sleeve = stage.querySelector(".sleeve");
+  const stage = $("stage"), menu = $("menu"), back = $("back"), deck = $("deck");
   const disc = $("disc"), hero = canvas.getContext("2d"), plays = disc.getContext("2d"), g = deck.getContext("2d");
   let c = plays, drawn = "";
   const rows = Object.fromEntries(["a", "b"].map((s) => [s, [...document.querySelectorAll(`[data-list="${s}"] li`)].map((li) => ({ li, button: li.firstElementChild, name: li.querySelector(".name"), note: li.querySelector(".note"), h: 0, was: "" }))]));
@@ -28,7 +28,7 @@
   }
   let shapes = {}, pairs = {};
   const get = (s, i) => {
-    const key = i < 0 || i > 4 ? `face-${s}` : rows[s][i].button.dataset.dish;
+    const key = i < 0 ? `face-${s}` : rows[s][i].button.dataset.dish;
     return { key, list: (shapes[key] ||= key.startsWith("face") ? shape(MURAL[s], 1) : shape(DISHES[key], small ? 1.2 : 1.4)) };
   };
   // Match every shard with a nearby one in the next picture. Leftovers shrink into a neighbor.
@@ -60,7 +60,7 @@
   let todo = [];
   function prepare() {
     const waiting = todo.length; todo = [];
-    for (const s of [side, side === "a" ? "b" : "a"]) for (let i = 0; i < 5; i++) todo.push([s, i, s, i + 1]);
+    for (const s of [side, side === "a" ? "b" : "a"]) for (let i = 0; i < 4; i++) todo.push([s, i, s, i + 1]);
     for (let i = 0; i < 5; i++) todo.push(["a", i, "b", i]);
     if (!waiting) idle(next);
   }
@@ -78,8 +78,8 @@
   }
   const buffer = [];
   function between(A, B, t, R) {
-    if (t < 0.002) return whole(A.list, R, A.key.startsWith("face") ? 1 : 0);
-    if (t > 0.998) return whole(B.list, R, B.key.startsWith("face") ? 1 : 0);
+    if (t < 0.002) return whole(A.list, R, 0);
+    if (t > 0.998) return whole(B.list, R, 0);
     for (const s of pair(A, B)) {
       const k = ease((t - s.wait) / 0.7), air = Math.sin(k * PI), turnBy = air * s.swing, grow = 1 + air * 0.22;
       const x = mix(s.a.x, s.b.x, k) * grow, yy = mix(s.a.y, s.b.y, k) * grow, C = Math.cos(turnBy), S = Math.sin(turnBy);
@@ -147,10 +147,7 @@
   const step = (v) => { const i = Math.floor(v); return i + ease((v - i - 0.22) / 0.56); };
   const tracks = () => ((scrollY - top) / (end - top)) * 5 - 0.5;
   function goal() {
-    let to;
-    if (scrollY < top) to = 0;
-    else if (scrollY > end) to = 4 + ease((scrollY - end) / H / 0.55);
-    else to = step(clamp(tracks(), 0, 4));
+    const to = step(clamp(tracks(), 0, 4));
     // Never stop halfway through a change
     return calm || performance.now() - moved > 170 ? Math.round(to) : to;
   }
@@ -196,20 +193,18 @@
 
   function paint() {
     opening();
-    const p = clamp(y.at / top), o = clamp((y.at - end) / H), over = (1 - Math.cos(angle)) / 2;
+    const p = clamp(y.at / top), over = (1 - Math.cos(angle)) / 2;
     // The other side's color spreads out from the record as it turns
     if (over !== spread) {
       spread = over; g.fillStyle = color.a; g.fillRect(0, 0, W, H);
       if (over > 0.0005) { g.fillStyle = color.b; g.beginPath(); g.arc(home.x, home.y, Math.hypot(W, H) * 1.15 * over, 0, PI * 2); g.fill(); }
     }
-    sleeve.style.opacity = 1 - ease(o * 2.5);
     list();
 
     c.clearRect(0, 0, W, H);
-    if (o >= 1) return;
-    const out = ease(o / 0.6), R = mix(home.R, radius, out);
-    const x = mix(home.x, W / 2, out), yy = mix(home.y, H * (small ? 0.5 : 0.56), out);
-    const live = over > 0.5 ? color.b : color.a, arm = ease((p - 0.72) / 0.28) * (1 - ease(o * 3));
+    if (y.at >= end + H) return; // fully covered
+    const { R, x, y: yy } = home;
+    const live = over > 0.5 ? color.b : color.a, arm = ease((p - 0.72) / 0.28);
 
     c.save(); c.translate(x, yy);
     platter(R);
@@ -218,8 +213,8 @@
     if (arm > 0.01) { c.save(); c.rotate(spin + angle); c.strokeStyle = live; c.lineWidth = R * 0.018; c.beginPath(); c.arc(0, 0, reach, 0.25, 0.25 + (PI * 2 - 0.5) * arm); c.stroke(); c.restore(); }
 
     c.lineWidth = 1; c.lineJoin = "round";
-    const i = clamp(Math.floor(q.at), 0, 4);
-    if (q.at < 4.5 && over > 0.0005 && over < 0.9995) { const k = clamp(Math.round(q.at), 0, 4); between(get("a", k), get("b", k), over, R); }
+    const i = clamp(Math.floor(q.at), 0, 3);
+    if (over > 0.0005 && over < 0.9995) { const k = clamp(Math.round(q.at), 0, 4); between(get("a", k), get("b", k), over, R); }
     else between(get(side, i), get(side, i + 1), clamp(q.at - i), R);
     c.restore();
 
@@ -237,7 +232,7 @@
   function loop(time) {
     const dt = clamp((time - before) / 1000 || 0.016, 0.001, 0.034); before = time;
     const to = goal();
-    if (calm) { y.at = scrollY < top / 2 ? 0 : clamp(scrollY, top, end); if (scrollY > end + H - 1) y.at = scrollY; q.at = clamp(to, 0, 4); }
+    if (calm) { y.at = scrollY < top / 2 ? 0 : clamp(scrollY, top, end); if (scrollY > end + H - 1) y.at = scrollY; q.at = to; }
     else { spring(y, scrollY, 16, dt); spring(q, to, 11, dt); }
     const busy = !calm && (Math.abs(scrollY - y.at) > 0.3 || Math.abs(to - q.at) > 0.001 || Math.abs(q.v) > 0.004);
     if (!busy && !calm) { y.at = scrollY; q.at = to; y.v = q.v = 0; }

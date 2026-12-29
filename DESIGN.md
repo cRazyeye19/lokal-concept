@@ -15,7 +15,7 @@ The site is a record. Side A is day (coffee, kitchen). Side B is night (bar). Tu
 
 ## Scrolling
 - The opening screen (record, face, and sign) scrolls away as one piece. Nothing slides over the face, and the sign never moves on its own.
-- In the menu, pictures form a chain: five dishes, then the face as the back cover slides over. Shards of one always become shards of the next. Never cut, fade, or restart.
+- In the menu, pictures form a chain of five dishes. The record never leaves its place: the last dish stays on it while the back cover slides over. Shards of one always become shards of the next. Never cut, fade, or restart.
 - Scrolling drives the motion, and it always settles on a whole picture.
 - Redraw a single piece with `node art/build-art.mjs a` (or a dish name).
 

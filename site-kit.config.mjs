@@ -35,6 +35,14 @@ export default {
       await jump(1)(p); await p.mouse.move(700, 450); for (let i = 0; i < 9; i++) { await p.mouse.wheel(0, i % 3 ? 260 : -140); await p.waitForTimeout(70); } await p.waitForTimeout(2200);
       const on = await p.evaluate(() => [...document.querySelectorAll('[data-list="a"] .name')].map((e) => +e.style.getPropertyValue("--on"))); must(on.every((v) => v === 0 || v === 1), "stopped at " + on);
     } },
+    { name: "The record and the last dish hold still while the back cover slides over", run: async (p) => {
+      const look = async (part) => {
+        await p.evaluate((k) => { const H = document.getElementById("stage").offsetHeight; scrollTo({ top: document.getElementById("back").offsetTop - H + H * k, behavior: "instant" }); }, part); await p.waitForTimeout(2000);
+        // The lowest painted row of the canvas is the bottom of the record
+        return p.evaluate(() => { const d = document.getElementById("disc"), px = d.getContext("2d").getImageData(0, 0, d.width, d.height).data; let i = px.length - 1; while (i > 0 && !px[i]) i -= 4; return { bottom: Math.floor(i / 4 / d.width), dish: document.querySelector("[aria-current] .name")?.textContent, list: getComputedStyle(document.querySelector(".sleeve")).opacity }; });
+      };
+      const before = JSON.stringify(await look(0)), during = JSON.stringify(await look(0.6)); must(before === during && before.includes("Mais con yelo"), `${before} became ${during}`);
+    } },
     ...[["1,6", "drops at 7"], ["1,20.9", "until 9 PM"], ["1,21", "last song"], ["6,23.9", "until midnight"]].map(([q, words]) => ({ name: `Hours are right at ${q}`, query: "?at=" + q, run: async (p) => must((await p.textContent("#clock")).includes(words), await p.textContent("#clock")) })),
     { name: "Touch: swiping up from the face scrolls and does not turn the record", touch: true, run: async (p, finger) => {
       await finger.swipe([195, 300], [200, 60]);
