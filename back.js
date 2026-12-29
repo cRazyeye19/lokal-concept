@@ -5,8 +5,15 @@
 //   from mural.js: DISHES
 (() => {
   const week = $("week"), rows = [...week.children]; // Monday first
-  const OPEN = 7, FULL = 17;
-  const closes = (i) => (rows[i].classList.contains("late") ? 24 : 21);
+  // The hours are set once: --open in style.css, and --close on each day in index.html
+  const hours = (e, name) => Number(getComputedStyle(e).getPropertyValue(name));
+  const OPEN = hours(week, "--open"), closes = (i) => hours(rows[i], "--close");
+  const along = (hour) => `${((hour - OPEN) / (24 - OPEN)) * 100}%`;
+  const say = (hour) => {
+    if (hour === 24) return "midnight";
+    const m = Math.round((hour % 1) * 60);
+    return `${Math.floor(hour) % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""} ${hour < 12 ? "AM" : "PM"}`;
+  };
   const needle = document.createElement("span");
   needle.className = "needle"; needle.setAttribute("aria-hidden", "true");
 
@@ -22,10 +29,10 @@
     const { day, hour } = time(), end = closes(day);
     rows.forEach((r, i) => { r.classList.toggle("today", i === day); i === day ? r.setAttribute("aria-current", "date") : r.removeAttribute("aria-current"); });
     rows[day].append(needle);
-    needle.style.setProperty("--at", `${((Math.max(OPEN, Math.min(end, hour)) - OPEN) / FULL) * 100}%`);
+    needle.style.setProperty("--at", along(Math.max(OPEN, Math.min(end, hour))));
     const m = Math.round(hour * 60), h = Math.floor(m / 60) % 24;
     const said = `${h % 12 || 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
-    const state = hour < OPEN ? "The needle drops at 7 AM." : hour >= end ? "That was the last song. Back at 7 AM." : `Should be playing until ${end === 24 ? "midnight" : "9 PM"}.`;
+    const state = hour < OPEN ? `The needle drops at ${say(OPEN)}.` : hour >= end ? `That was the last song. Back at ${say(OPEN)}.` : `Should be playing until ${say(end)}.`;
     $("clock").textContent = `It’s ${said} in Mati. ${state}`;
   }
   update(); setInterval(update, 30000);
@@ -40,6 +47,7 @@
     // One flat image, so the bars can animate without redrawing every shard
     const wide = Math.max(...xs) - x, tall = Math.max(...ys) - y, img = new Image();
     img.className = "round"; img.alt = "";
+    img.style.setProperty("--usual", along(closes(3))); // it stands just past where Thursday ends
     img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${wide * 700}" height="${tall * 700}" viewBox="${x} ${y} ${wide} ${tall}">${list.map(([c, , p]) => `<polygon fill="${c}" stroke="${c}" stroke-width=".002" points="${p.join(" ")}"/>`).join("")}</svg>`);
     rows[4].append(img);
   }

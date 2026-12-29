@@ -26,7 +26,7 @@ The site is a record. Side A is day (coffee, kitchen). Side B is night (bar). Tu
 - Use standard cursors unless a custom one is visible on every background.
 
 ## The back cover
-- The week is drawn to scale: 7 AM to midnight is the full width. If the hours change, change the bars.
+- The week is drawn to scale: 7 AM to midnight is the full width. If a closing time changes, edit that day in `index.html` (`--close` and the words beside it), and the bars and sentences follow.
 - This is the only place both side colors meet, split at sundown.
 - Today is the large row, and the needle sits at the current time in Mati. Test other times with `?at=5,20.5` (Friday, 8:30 PM).
 - Hours stay labeled unconfirmed, and no phone number appears, until the restaurant agrees.

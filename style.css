@@ -86,14 +86,13 @@ body { background: var(--vinyl); color: var(--paper); font: 500 var(--text-body)
   .note > span { padding: 0.1rem 0 0.3rem; line-height: 1.2; }
   .small { font-size: 0.75rem; line-height: 1.2; }
 }
-/* The back cover: the only place both sides meet. 7 AM to midnight is the full width. */
-.back { position: relative; z-index: 2; background: var(--vinyl); margin-top: calc(-1 * max(100vh, var(--stage-min))); margin-top: calc(-1 * max(100svh, var(--stage-min))); --row: clamp(2.5rem, 6.4vh, 4.5rem); --sundown: 61.76%; --nine: 82.35%; min-height: 100vh; min-height: 100svh; padding: var(--gutter) var(--gutter) clamp(0.75rem, 1.6vh, 1.25rem); display: flex; flex-direction: column; justify-content: space-between; gap: clamp(1.25rem, 3vh, 2.5rem); overflow: hidden; }
+/* The back cover: the only place both sides meet. Opening time to midnight is the full width, and --hour is one hour of it. */
+.back { position: relative; z-index: 2; background: var(--vinyl); margin-top: calc(-1 * max(100vh, var(--stage-min))); margin-top: calc(-1 * max(100svh, var(--stage-min))); --row: clamp(2.5rem, 6.4vh, 4.5rem); --open: 7; --sunset: 17.5; --hour: calc(100% / (24 - var(--open))); --sundown: calc((var(--sunset) - var(--open)) * var(--hour)); min-height: 100vh; min-height: 100svh; padding: var(--gutter) var(--gutter) clamp(0.75rem, 1.6vh, 1.25rem); display: flex; flex-direction: column; justify-content: space-between; gap: clamp(1.25rem, 3vh, 2.5rem); overflow: hidden; }
 .intro { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
 .axis { position: relative; font-size: var(--text-note); font-weight: 600; margin-bottom: 0.8rem; }
 .axis :last-child { position: absolute; left: var(--sundown); }
 .week { position: relative; list-style: none; padding: 0; display: grid; gap: 4px; }
-.week li { --end: var(--nine); position: relative; height: var(--row); font-size: calc(var(--row) * 0.6); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
-.week .late { --end: 100%; }
+.week li { --end: calc((var(--close) - var(--open)) * var(--hour)); position: relative; height: var(--row); font-size: calc(var(--row) * 0.6); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
 .week li::before, .week li::after { content: ""; position: absolute; inset: 0 auto 0 0; }
 .week li::before { width: var(--end); background: var(--side-b); }
 .week li::after { width: var(--sundown); background: var(--side-a); clip-path: polygon(0 0, calc(100% - 1rem + var(--cut)) 0, calc(100% - 1rem - var(--cut)) 100%, 0 100%); }
@@ -103,7 +102,7 @@ body { background: var(--vinyl); color: var(--paper); font: 500 var(--text-body)
 .week .today { height: calc(var(--row) * 1.75); font-size: min(calc(var(--row) * 1.15), 7vw); }
 .needle { position: absolute; z-index: 1; top: -0.6rem; left: var(--at); width: 1.7rem; height: 1.9rem; margin-left: -0.85rem; background: var(--paper); clip-path: polygon(0 0, 100% 0, 68% 72%, 50% 100%, 32% 72%); }
 /* Something cold stands on the part of Friday the other days do not have */
-.round { position: absolute; left: calc(var(--nine) + 1%); width: 16.5%; bottom: calc(100% - 0.4rem); height: calc(var(--row) * 3.9); object-fit: contain; object-position: 50% 100%; }
+.round { position: absolute; left: calc(var(--usual) + 1%); width: 16.5%; bottom: calc(100% - 0.4rem); height: calc(var(--row) * 3.9); object-fit: contain; object-position: 50% 100%; }
 .credits { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 1.25rem 2.5rem; }
 .credits h3 { font-size: inherit; font-weight: 700; color: var(--side-a); }
 .credits p { max-width: 32ch; }
