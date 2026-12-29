@@ -62,7 +62,7 @@ const at = (e) => { const b = wall.getBoundingClientRect(); return Math.atan2(e.
 wall.addEventListener("pointerdown", (e) => {
   if (e.button) return;
   held = { a: at(e), t: e.timeStamp, from: angle };
-  speed = 0; wall.setPointerCapture(e.pointerId); wall.classList.add("held"); wake();
+  speed = 0; wall.setPointerCapture(e.pointerId); wake();
 });
 wall.addEventListener("pointermove", (e) => {
   if (e.pointerType === "mouse" && !calm) { look.tx = (e.clientX / innerWidth - 0.5) * 2; look.ty = (e.clientY / innerHeight - 0.5) * 2; wake(); }
@@ -80,7 +80,7 @@ const drop = () => {
   const halves = Math.abs(moved) < 0.45 ? 0 : Math.sign(moved) * Math.max(1, Math.round(Math.abs(moved) / PI));
   target = (start + halves) * PI;
   speed = Math.max(-9, Math.min(9, speed));
-  held = null; wall.classList.remove("held"); wake();
+  held = null; wake();
 };
 wall.addEventListener("pointerup", drop);
 wall.addEventListener("pointercancel", drop);

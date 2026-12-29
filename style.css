@@ -68,9 +68,8 @@ body { background: var(--vinyl); color: var(--paper); font: 500 var(--text-body)
 .tracks li { --on: 0; }
 [data-side="a"] [data-list="b"], [data-side="b"] [data-list="a"] { display: none; }
 .tracks button { position: relative; appearance: none; display: block; width: 100%; min-height: 44px; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.name { display: block; width: max-content; max-width: 100%; font-size: var(--text-track); font-weight: 700; line-height: 1.02; letter-spacing: -0.04em; opacity: calc(var(--dim) + (1 - var(--dim)) * var(--on)); translate: calc(0.42em * var(--on)) 0; }
+.name { position: relative; display: block; width: max-content; max-width: 100%; font-size: var(--text-track); font-weight: 700; line-height: 1.02; letter-spacing: -0.04em; opacity: calc(var(--dim) + (1 - var(--dim)) * var(--on)); translate: calc(0.42em * var(--on)) 0; }
 .name::before { content: ""; position: absolute; left: -0.42em; top: 0.3em; width: 0.28em; height: 0.5em; background: currentColor; clip-path: polygon(0 0, 100% 42%, 12% 100%); scale: var(--on); }
-.name { position: relative; }
 .note { position: absolute; top: 100%; left: 0; font-weight: 600; pointer-events: none; clip-path: inset(0 0 calc(100% - 100% * var(--on)) 0); }
 .note > span { display: block; padding: 0.3rem 0 0.7rem; max-width: 34ch; margin-left: calc(var(--text-track) * 0.42); }
 .tracks button:focus-visible, .turn:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
@@ -92,7 +91,7 @@ body { background: var(--vinyl); color: var(--paper); font: 500 var(--text-body)
 .intro { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
 .axis { position: relative; font-size: var(--text-note); font-weight: 600; margin-bottom: 0.8rem; }
 .axis :last-child { position: absolute; left: var(--sundown); }
-.week { list-style: none; padding: 0; display: grid; gap: 4px; }
+.week { position: relative; list-style: none; padding: 0; display: grid; gap: 4px; }
 .week li { --end: var(--nine); position: relative; height: var(--row); font-size: calc(var(--row) * 0.6); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
 .week .late { --end: 100%; }
 .week li::before, .week li::after { content: ""; position: absolute; inset: 0 auto 0 0; }
@@ -111,7 +110,6 @@ body { background: var(--vinyl); color: var(--paper); font: 500 var(--text-body)
 .credits a { color: inherit; font-weight: 700; text-underline-offset: 0.2em; }
 .back a:focus-visible, .foot a:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; }
 /* Every day is drawn at the same speed, so Friday and Saturday finish last */
-.week { position: relative; }
 .week::after { content: ""; position: absolute; z-index: 3; inset: -0.7rem -1px -2px; background: var(--vinyl); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 1.5s linear; will-change: transform; pointer-events: none; }
 .week.wait::after { transform: scaleX(1); }
 @media (max-width: 60rem) { .credits { grid-template-columns: 1fr 1fr; } }
@@ -119,7 +117,7 @@ body { background: var(--vinyl); color: var(--paper); font: 500 var(--text-body)
   .intro { flex-direction: column; gap: 0.6rem; }
   .credits { grid-template-columns: 1fr; }
   .week li::after { clip-path: polygon(0 0, calc(100% - 0.4rem + var(--cut) * 0.4) 0, calc(100% - 0.4rem - var(--cut) * 0.4) 100%, 0 100%); }
-  .back { position: relative; z-index: 2; background: var(--vinyl); margin-top: calc(-1 * max(100vh, var(--stage-min))); margin-top: calc(-1 * max(100svh, var(--stage-min))); --row: 2.5rem; }
+  .back { --row: 2.5rem; }
   .week .today { font-size: min(calc(var(--row) * 0.95), 9vw); }
   .till, .week .today .till { font-size: 1.1rem; letter-spacing: -0.02em; }
 }

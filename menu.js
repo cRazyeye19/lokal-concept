@@ -166,7 +166,7 @@
     const i = Math.round(at);
     if (i === now) return;
     now = i;
-    for (const [s, all] of Object.entries(rows)) all.forEach((r, k) => { const on = s === side && k === i; r.li.classList.toggle("playing", on); on ? r.button.setAttribute("aria-current", "true") : r.button.removeAttribute("aria-current"); });
+    for (const [s, all] of Object.entries(rows)) all.forEach((r, k) => { const on = s === side && k === i; on ? r.button.setAttribute("aria-current", "true") : r.button.removeAttribute("aria-current"); });
   }
 
   function platter(R) {
@@ -253,6 +253,5 @@
   y.at = scrollY;
   const watch = new ResizeObserver(size); [stage, wall].forEach((e) => watch.observe(e));
   document.fonts?.ready.then(size); // the list wraps differently once the real font is in
-  document.fonts?.ready.then(size);
   size(); q.at = Math.round(goal());
 })();
