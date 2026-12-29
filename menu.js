@@ -2,6 +2,11 @@
 // The one in the menu plays five dishes, then holds the last one while the back cover slides over it.
 // "q" is where we are in that chain (0 to 4 are the dishes). The shards of one picture
 // always become the shards of the next, so there is nothing to interrupt.
+//
+// Uses, but never reassigns:
+//   from app.js: $, PI, calm, color, wall, canvas, flip, turn, and the live values angle, look, w, h, radius
+//   from mural.js: MURAL, DISHES
+// Hears "turning" from app.js whenever the record moves. size() here is this file's own, not the one in app.js.
 (() => {
   const stage = $("stage"), menu = $("menu"), back = $("back"), deck = $("deck");
   const disc = $("disc"), hero = canvas.getContext("2d"), plays = disc.getContext("2d"), g = deck.getContext("2d");

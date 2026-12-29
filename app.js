@@ -1,3 +1,5 @@
+// Turns the record. Loads after mural.js and before menu.js and back.js, which use names declared here.
+// Each of those files lists what it uses at the top. The checks in site-kit.config.mjs also read wall and radius.
 const $ = (id) => document.getElementById(id);
 const [wall, world, canvas, flip, letterA, sideA, sideB] = ["wall", "world", "art", "flip", "letterA", "sideA", "sideB"].map($);
 const token = (n) => getComputedStyle(document.documentElement).getPropertyValue(`--${n}`).trim();

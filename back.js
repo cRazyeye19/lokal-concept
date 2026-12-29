@@ -1,4 +1,8 @@
 // The back cover: finds today in Mati, drops the needle on the current time, and puts a drink on Friday.
+//
+// Uses, but never reassigns:
+//   from app.js: $, calm, params
+//   from mural.js: DISHES
 (() => {
   const week = $("week"), rows = [...week.children]; // Monday first
   const OPEN = 7, FULL = 17;
