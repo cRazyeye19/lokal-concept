@@ -4,7 +4,7 @@
 // always become the shards of the next, so there is nothing to interrupt.
 //
 // Uses, but never reassigns:
-//   from app.js: $, PI, calm, color, wall, canvas, flip, turn, and the live values angle, look, w, h, radius
+//   from app.js: $, PI, calm, color, wall, canvas, flip, turn, and the live values angle, raf, look, w, h, radius
 //   from mural.js: MURAL, DISHES
 // Hears "turning" from app.js whenever the record moves. size() here is this file's own, not the one in app.js.
 (() => {
@@ -198,13 +198,15 @@
 
   function paint() {
     opening();
+    list();
+    // While the record turns with the menu still below the screen, wait and draw it once at the end
+    if (raf && scrollY + innerHeight <= top) return;
     const p = clamp(y.at / top), over = (1 - Math.cos(angle)) / 2;
     // The other side's color spreads out from the record as it turns
     if (over !== spread) {
       spread = over; g.fillStyle = color.a; g.fillRect(0, 0, W, H);
       if (over > 0.0005) { g.fillStyle = color.b; g.beginPath(); g.arc(home.x, home.y, Math.hypot(W, H) * 1.15 * over, 0, PI * 2); g.fill(); }
     }
-    list();
 
     c.clearRect(0, 0, W, H);
     if (y.at >= end + H) return; // fully covered

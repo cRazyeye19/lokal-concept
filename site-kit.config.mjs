@@ -63,6 +63,11 @@ export default {
       const seen = [await spill()]; for (let i = 0; i < 2; i++) { await finger.tap("#flip"); await p.waitForTimeout(2500); seen.push(await spill()); }
       must(seen.every((v) => v <= -8), "distance past the bottom edge: " + seen.join(", "));
     } },
+    { name: "The menu record is drawn before anyone scrolls to it, and again after a flip", run: async (p) => {
+      const drawn = () => p.evaluate(() => { const d = document.getElementById("disc"), px = d.getContext("2d").getImageData(0, 0, d.width, d.height).data; let sum = 0; for (let i = 0; i < px.length; i += 4) sum = (sum * 31 + px[i] + px[i + 3]) | 0; return px.some(Boolean) && sum; });
+      const first = await drawn(); must(first, "nothing drawn after opening");
+      await p.click("#flip"); await p.waitForTimeout(2500); const second = await drawn(); must(second && second !== first, "still showing the other side after a flip");
+    } },
     { name: "The record never covers the words, on either side", run: async (p) => {
       const bad = [];
       for (const [w, h] of [[390, 844], [361, 686], [390, 664], [360, 560], [320, 480], [735, 900], [820, 1180], [844, 390], [1024, 600], [1440, 900]]) {
