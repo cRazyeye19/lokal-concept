@@ -75,6 +75,7 @@ export default {
       await p.click("#flip"); await p.waitForTimeout(50); [now, goal] = await angles(); must(now === goal && (await side(p)) === "a", `a new turn was at ${now}, not ${goal}`);
       await p.emulateMedia({ reducedMotion: "no-preference" }); await p.waitForTimeout(100); await p.click("#flip"); await p.waitForTimeout(150); [now, goal] = await angles(); must(now !== goal, "motion did not come back");
     } },
+    ...["9,1", "0,12", "5", "5,99", "x,y"].map((q) => ({ name: `An impossible time is ignored: ${q}`, query: "?at=" + q, run: async (p) => must(/^It’s \d+:\d\d [AP]M in Mati/.test(await p.textContent("#clock")), await p.textContent("#clock")) })),
     { name: "The record never covers the words, on either side", run: async (p) => {
       const bad = [];
       for (const [w, h] of [[390, 844], [361, 686], [390, 664], [360, 560], [320, 480], [735, 900], [820, 1180], [844, 390], [1024, 600], [1440, 900]]) {

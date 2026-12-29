@@ -12,7 +12,9 @@
 
   // ?at=5,20.5 pretends it is Friday (Monday is 1), 8:30 PM, for checking the layout.
   function time() {
-    if (params.has("at")) { const [d, h] = params.get("at").split(",").map(Number); return { day: d - 1, hour: h }; }
+    // Anything that is not a real day and hour is ignored.
+    const [d, h] = (params.get("at") || "").split(",").map(Number);
+    if ([1, 2, 3, 4, 5, 6, 7].includes(d) && h >= 0 && h < 24) return { day: d - 1, hour: h };
     const mati = new Date(Date.now() + 8 * 3600e3); // UTC+8 all year
     return { day: (mati.getUTCDay() + 6) % 7, hour: mati.getUTCHours() + mati.getUTCMinutes() / 60 };
   }
