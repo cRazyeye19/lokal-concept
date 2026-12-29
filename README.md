@@ -4,6 +4,8 @@ An **unofficial portfolio concept** for a restaurant in Mati City, Davao Orienta
 
 **Live site:** https://crazyeye19.github.io/lokal-concept/
 
+![The Lokal concept site: the day side with a coffee drinker, the night side with a singer on a phone, both menus, and the weekly hours](docs/promo.png)
+
 The site is a record. Side A is day, Side B is night. Turn the A in the sign to flip everything.
 
 - Every picture was drawn for this concept. No restaurant photos or logo are used, and nobody real is pictured.
